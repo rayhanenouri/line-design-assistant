@@ -1,0 +1,805 @@
+{
+ "initial": {
+  "name": "Ligne d'assemblage modules cabine",
+  "stations": [
+   {
+    "name": "Réception",
+    "operation": "Contrôle des pièces",
+    "cycle_time_s": 120,
+    "operators": 1,
+    "effective_cycle_s": 120.0,
+    "load_pct": 83.3
+   },
+   {
+    "name": "Perçage",
+    "operation": "Perçage des fixations",
+    "cycle_time_s": 150,
+    "operators": 1,
+    "effective_cycle_s": 150.0,
+    "load_pct": 104.2
+   },
+   {
+    "name": "Câblage",
+    "operation": "Pose du faisceau électrique",
+    "cycle_time_s": 260,
+    "operators": 1,
+    "effective_cycle_s": 260.0,
+    "load_pct": 180.6
+   },
+   {
+    "name": "Rivetage",
+    "operation": "Assemblage structure",
+    "cycle_time_s": 135,
+    "operators": 1,
+    "effective_cycle_s": 135.0,
+    "load_pct": 93.8
+   },
+   {
+    "name": "Contrôle",
+    "operation": "Test électrique final",
+    "cycle_time_s": 110,
+    "operators": 1,
+    "effective_cycle_s": 110.0,
+    "load_pct": 76.4
+   }
+  ],
+  "demand_per_day": 400,
+  "shift_hours": 16.0,
+  "kpis": {
+   "takt_s": 144.0,
+   "bottleneck": "Câblage",
+   "bottleneck_cycle_s": 260.0,
+   "capacity_per_day": 222,
+   "demand_per_day": 400,
+   "meets_demand": false,
+   "balance_efficiency_pct": 59.6,
+   "total_operators": 5,
+   "stations_over_takt": [
+    "Perçage",
+    "Câblage"
+   ]
+  }
+ },
+ "steps": [
+  {
+   "q": "La ligne tient-elle la demande ? Pourquoi ?",
+   "ask": {
+    "architecture": "plan",
+    "answer": "Non, la ligne ne tient pas la demande : elle ne peut produire que 222 pièces/jour contre 400 demandées. Le goulot d’étranglement est le poste **Câblage** (cycle 260 s, charge 180 % du takt de 144 s), et le poste **Perçage** dépasse aussi le takt. Ces surcharges réduisent la capacité globale et empêchent d’atteindre la demande.",
+    "clarification": null,
+    "reads": [
+     {
+      "tool": "get_line_status",
+      "args": {},
+      "result": {
+       "name": "Ligne d'assemblage modules cabine",
+       "stations": [
+        {
+         "name": "Réception",
+         "operation": "Contrôle des pièces",
+         "cycle_time_s": 120,
+         "operators": 1,
+         "effective_cycle_s": 120.0,
+         "load_pct": 83.3
+        },
+        {
+         "name": "Perçage",
+         "operation": "Perçage des fixations",
+         "cycle_time_s": 150,
+         "operators": 1,
+         "effective_cycle_s": 150.0,
+         "load_pct": 104.2
+        },
+        {
+         "name": "Câblage",
+         "operation": "Pose du faisceau électrique",
+         "cycle_time_s": 260,
+         "operators": 1,
+         "effective_cycle_s": 260.0,
+         "load_pct": 180.6
+        },
+        {
+         "name": "Rivetage",
+         "operation": "Assemblage structure",
+         "cycle_time_s": 135,
+         "operators": 1,
+         "effective_cycle_s": 135.0,
+         "load_pct": 93.8
+        },
+        {
+         "name": "Contrôle",
+         "operation": "Test électrique final",
+         "cycle_time_s": 110,
+         "operators": 1,
+         "effective_cycle_s": 110.0,
+         "load_pct": 76.4
+        }
+       ],
+       "demand_per_day": 400,
+       "shift_hours": 16.0,
+       "kpis": {
+        "takt_s": 144.0,
+        "bottleneck": "Câblage",
+        "bottleneck_cycle_s": 260.0,
+        "capacity_per_day": 222,
+        "demand_per_day": 400,
+        "meets_demand": false,
+        "balance_efficiency_pct": 59.6,
+        "total_operators": 5,
+        "stations_over_takt": [
+         "Perçage",
+         "Câblage"
+        ]
+       }
+      }
+     }
+    ],
+    "proposal": null,
+    "rejected": [],
+    "latency_s": 1.85
+   },
+   "line_after": {
+    "name": "Ligne d'assemblage modules cabine",
+    "stations": [
+     {
+      "name": "Réception",
+      "operation": "Contrôle des pièces",
+      "cycle_time_s": 120,
+      "operators": 1,
+      "effective_cycle_s": 120.0,
+      "load_pct": 83.3
+     },
+     {
+      "name": "Perçage",
+      "operation": "Perçage des fixations",
+      "cycle_time_s": 150,
+      "operators": 1,
+      "effective_cycle_s": 150.0,
+      "load_pct": 104.2
+     },
+     {
+      "name": "Câblage",
+      "operation": "Pose du faisceau électrique",
+      "cycle_time_s": 260,
+      "operators": 1,
+      "effective_cycle_s": 260.0,
+      "load_pct": 180.6
+     },
+     {
+      "name": "Rivetage",
+      "operation": "Assemblage structure",
+      "cycle_time_s": 135,
+      "operators": 1,
+      "effective_cycle_s": 135.0,
+      "load_pct": 93.8
+     },
+     {
+      "name": "Contrôle",
+      "operation": "Test électrique final",
+      "cycle_time_s": 110,
+      "operators": 1,
+      "effective_cycle_s": 110.0,
+      "load_pct": 76.4
+     }
+    ],
+    "demand_per_day": 400,
+    "shift_hours": 16.0,
+    "kpis": {
+     "takt_s": 144.0,
+     "bottleneck": "Câblage",
+     "bottleneck_cycle_s": 260.0,
+     "capacity_per_day": 222,
+     "demand_per_day": 400,
+     "meets_demand": false,
+     "balance_efficiency_pct": 59.6,
+     "total_operators": 5,
+     "stations_over_takt": [
+      "Perçage",
+      "Câblage"
+     ]
+    }
+   }
+  },
+  {
+   "q": "Ajoute un opérateur au poste Câblage",
+   "ask": {
+    "architecture": "plan",
+    "answer": "Ajout d'un opérateur au poste Câblage proposé, en attente de validation.",
+    "clarification": null,
+    "reads": [],
+    "proposal": {
+     "steps": [
+      {
+       "tool": "update_station",
+       "args": {
+        "name": "Câblage",
+        "operators": 2
+       },
+       "why": "ajouter un opérateur pour augmenter la capacité du goulot"
+      }
+     ],
+     "impact": {
+      "before": {
+       "takt_s": 144.0,
+       "bottleneck": "Câblage",
+       "bottleneck_cycle_s": 260.0,
+       "capacity_per_day": 222,
+       "demand_per_day": 400,
+       "meets_demand": false,
+       "balance_efficiency_pct": 59.6,
+       "total_operators": 5,
+       "stations_over_takt": [
+        "Perçage",
+        "Câblage"
+       ]
+      },
+      "after": {
+       "takt_s": 144.0,
+       "bottleneck": "Perçage",
+       "bottleneck_cycle_s": 150.0,
+       "capacity_per_day": 384,
+       "demand_per_day": 400,
+       "meets_demand": false,
+       "balance_efficiency_pct": 86.0,
+       "total_operators": 6,
+       "stations_over_takt": [
+        "Perçage"
+       ]
+      }
+     },
+     "id": "demo1"
+    },
+    "rejected": [],
+    "latency_s": 0.94
+   },
+   "line_after": {
+    "name": "Ligne d'assemblage modules cabine",
+    "stations": [
+     {
+      "name": "Réception",
+      "operation": "Contrôle des pièces",
+      "cycle_time_s": 120,
+      "operators": 1,
+      "effective_cycle_s": 120.0,
+      "load_pct": 83.3
+     },
+     {
+      "name": "Perçage",
+      "operation": "Perçage des fixations",
+      "cycle_time_s": 150,
+      "operators": 1,
+      "effective_cycle_s": 150.0,
+      "load_pct": 104.2
+     },
+     {
+      "name": "Câblage",
+      "operation": "Pose du faisceau électrique",
+      "cycle_time_s": 260,
+      "operators": 2,
+      "effective_cycle_s": 130.0,
+      "load_pct": 90.3
+     },
+     {
+      "name": "Rivetage",
+      "operation": "Assemblage structure",
+      "cycle_time_s": 135,
+      "operators": 1,
+      "effective_cycle_s": 135.0,
+      "load_pct": 93.8
+     },
+     {
+      "name": "Contrôle",
+      "operation": "Test électrique final",
+      "cycle_time_s": 110,
+      "operators": 1,
+      "effective_cycle_s": 110.0,
+      "load_pct": 76.4
+     }
+    ],
+    "demand_per_day": 400,
+    "shift_hours": 16.0,
+    "kpis": {
+     "takt_s": 144.0,
+     "bottleneck": "Perçage",
+     "bottleneck_cycle_s": 150.0,
+     "capacity_per_day": 384,
+     "demand_per_day": 400,
+     "meets_demand": false,
+     "balance_efficiency_pct": 86.0,
+     "total_operators": 6,
+     "stations_over_takt": [
+      "Perçage"
+     ]
+    }
+   }
+  },
+  {
+   "q": "Quels postes dépassent encore le takt ?",
+   "ask": {
+    "architecture": "plan",
+    "answer": "Le seul poste qui dépasse encore le takt est **Perçage**, dont le temps de cycle effectif est de **150 s** contre un takt de **144 s** (load ≈ 104 %).",
+    "clarification": null,
+    "reads": [
+     {
+      "tool": "get_line_status",
+      "args": {},
+      "result": {
+       "name": "Ligne d'assemblage modules cabine",
+       "stations": [
+        {
+         "name": "Réception",
+         "operation": "Contrôle des pièces",
+         "cycle_time_s": 120,
+         "operators": 1,
+         "effective_cycle_s": 120.0,
+         "load_pct": 83.3
+        },
+        {
+         "name": "Perçage",
+         "operation": "Perçage des fixations",
+         "cycle_time_s": 150,
+         "operators": 1,
+         "effective_cycle_s": 150.0,
+         "load_pct": 104.2
+        },
+        {
+         "name": "Câblage",
+         "operation": "Pose du faisceau électrique",
+         "cycle_time_s": 260,
+         "operators": 2,
+         "effective_cycle_s": 130.0,
+         "load_pct": 90.3
+        },
+        {
+         "name": "Rivetage",
+         "operation": "Assemblage structure",
+         "cycle_time_s": 135,
+         "operators": 1,
+         "effective_cycle_s": 135.0,
+         "load_pct": 93.8
+        },
+        {
+         "name": "Contrôle",
+         "operation": "Test électrique final",
+         "cycle_time_s": 110,
+         "operators": 1,
+         "effective_cycle_s": 110.0,
+         "load_pct": 76.4
+        }
+       ],
+       "demand_per_day": 400,
+       "shift_hours": 16.0,
+       "kpis": {
+        "takt_s": 144.0,
+        "bottleneck": "Perçage",
+        "bottleneck_cycle_s": 150.0,
+        "capacity_per_day": 384,
+        "demand_per_day": 400,
+        "meets_demand": false,
+        "balance_efficiency_pct": 86.0,
+        "total_operators": 6,
+        "stations_over_takt": [
+         "Perçage"
+        ]
+       }
+      }
+     }
+    ],
+    "proposal": null,
+    "rejected": [],
+    "latency_s": 3.09
+   },
+   "line_after": {
+    "name": "Ligne d'assemblage modules cabine",
+    "stations": [
+     {
+      "name": "Réception",
+      "operation": "Contrôle des pièces",
+      "cycle_time_s": 120,
+      "operators": 1,
+      "effective_cycle_s": 120.0,
+      "load_pct": 83.3
+     },
+     {
+      "name": "Perçage",
+      "operation": "Perçage des fixations",
+      "cycle_time_s": 150,
+      "operators": 1,
+      "effective_cycle_s": 150.0,
+      "load_pct": 104.2
+     },
+     {
+      "name": "Câblage",
+      "operation": "Pose du faisceau électrique",
+      "cycle_time_s": 260,
+      "operators": 2,
+      "effective_cycle_s": 130.0,
+      "load_pct": 90.3
+     },
+     {
+      "name": "Rivetage",
+      "operation": "Assemblage structure",
+      "cycle_time_s": 135,
+      "operators": 1,
+      "effective_cycle_s": 135.0,
+      "load_pct": 93.8
+     },
+     {
+      "name": "Contrôle",
+      "operation": "Test électrique final",
+      "cycle_time_s": 110,
+      "operators": 1,
+      "effective_cycle_s": 110.0,
+      "load_pct": 76.4
+     }
+    ],
+    "demand_per_day": 400,
+    "shift_hours": 16.0,
+    "kpis": {
+     "takt_s": 144.0,
+     "bottleneck": "Perçage",
+     "bottleneck_cycle_s": 150.0,
+     "capacity_per_day": 384,
+     "demand_per_day": 400,
+     "meets_demand": false,
+     "balance_efficiency_pct": 86.0,
+     "total_operators": 6,
+     "stations_over_takt": [
+      "Perçage"
+     ]
+    }
+   }
+  },
+  {
+   "q": "Ajoute un opérateur au perçage et passe le rivetage à 130 s",
+   "ask": {
+    "architecture": "plan",
+    "answer": "Ajout d'un opérateur au poste Perçage et réduction du temps de cycle du Rivetage à 130 s, propositions en attente de validation.",
+    "clarification": null,
+    "reads": [],
+    "proposal": {
+     "steps": [
+      {
+       "tool": "update_station",
+       "args": {
+        "name": "Perçage",
+        "operators": 2
+       },
+       "why": "ajouter un opérateur pour réduire la charge du poste"
+      },
+      {
+       "tool": "update_station",
+       "args": {
+        "name": "Rivetage",
+        "cycle_time_s": 130
+       },
+       "why": "réduire le temps de cycle du poste"
+      }
+     ],
+     "impact": {
+      "before": {
+       "takt_s": 144.0,
+       "bottleneck": "Perçage",
+       "bottleneck_cycle_s": 150.0,
+       "capacity_per_day": 384,
+       "demand_per_day": 400,
+       "meets_demand": false,
+       "balance_efficiency_pct": 86.0,
+       "total_operators": 6,
+       "stations_over_takt": [
+        "Perçage"
+       ]
+      },
+      "after": {
+       "takt_s": 144.0,
+       "bottleneck": "Câblage",
+       "bottleneck_cycle_s": 130.0,
+       "capacity_per_day": 443,
+       "demand_per_day": 400,
+       "meets_demand": true,
+       "balance_efficiency_pct": 86.9,
+       "total_operators": 7,
+       "stations_over_takt": []
+      }
+     },
+     "id": "demo3"
+    },
+    "rejected": [],
+    "latency_s": 0.73
+   },
+   "line_after": {
+    "name": "Ligne d'assemblage modules cabine",
+    "stations": [
+     {
+      "name": "Réception",
+      "operation": "Contrôle des pièces",
+      "cycle_time_s": 120,
+      "operators": 1,
+      "effective_cycle_s": 120.0,
+      "load_pct": 83.3
+     },
+     {
+      "name": "Perçage",
+      "operation": "Perçage des fixations",
+      "cycle_time_s": 150,
+      "operators": 2,
+      "effective_cycle_s": 75.0,
+      "load_pct": 52.1
+     },
+     {
+      "name": "Câblage",
+      "operation": "Pose du faisceau électrique",
+      "cycle_time_s": 260,
+      "operators": 2,
+      "effective_cycle_s": 130.0,
+      "load_pct": 90.3
+     },
+     {
+      "name": "Rivetage",
+      "operation": "Assemblage structure",
+      "cycle_time_s": 130.0,
+      "operators": 1,
+      "effective_cycle_s": 130.0,
+      "load_pct": 90.3
+     },
+     {
+      "name": "Contrôle",
+      "operation": "Test électrique final",
+      "cycle_time_s": 110,
+      "operators": 1,
+      "effective_cycle_s": 110.0,
+      "load_pct": 76.4
+     }
+    ],
+    "demand_per_day": 400,
+    "shift_hours": 16.0,
+    "kpis": {
+     "takt_s": 144.0,
+     "bottleneck": "Câblage",
+     "bottleneck_cycle_s": 130.0,
+     "capacity_per_day": 443,
+     "demand_per_day": 400,
+     "meets_demand": true,
+     "balance_efficiency_pct": 86.9,
+     "total_operators": 7,
+     "stations_over_takt": []
+    }
+   }
+  },
+  {
+   "q": "Simule 20 jours avec 10 % de variabilité",
+   "ask": {
+    "architecture": "plan",
+    "answer": "Voici la simulation sur 20 jours avec une variabilité de 10 % : production moyenne de 420 unités, pire jour 403, meilleur jour 450, et les 20 jours satisfont la demande.",
+    "clarification": null,
+    "reads": [
+     {
+      "tool": "run_simulation",
+      "args": {
+       "days": 20,
+       "variability_pct": 10
+      },
+      "result": {
+       "days": 20,
+       "variability_pct": 10,
+       "mean_output": 420,
+       "worst_day": 403,
+       "best_day": 450,
+       "days_meeting_demand": 20
+      }
+     }
+    ],
+    "proposal": null,
+    "rejected": [],
+    "latency_s": 1.29
+   },
+   "line_after": {
+    "name": "Ligne d'assemblage modules cabine",
+    "stations": [
+     {
+      "name": "Réception",
+      "operation": "Contrôle des pièces",
+      "cycle_time_s": 120,
+      "operators": 1,
+      "effective_cycle_s": 120.0,
+      "load_pct": 83.3
+     },
+     {
+      "name": "Perçage",
+      "operation": "Perçage des fixations",
+      "cycle_time_s": 150,
+      "operators": 2,
+      "effective_cycle_s": 75.0,
+      "load_pct": 52.1
+     },
+     {
+      "name": "Câblage",
+      "operation": "Pose du faisceau électrique",
+      "cycle_time_s": 260,
+      "operators": 2,
+      "effective_cycle_s": 130.0,
+      "load_pct": 90.3
+     },
+     {
+      "name": "Rivetage",
+      "operation": "Assemblage structure",
+      "cycle_time_s": 130.0,
+      "operators": 1,
+      "effective_cycle_s": 130.0,
+      "load_pct": 90.3
+     },
+     {
+      "name": "Contrôle",
+      "operation": "Test électrique final",
+      "cycle_time_s": 110,
+      "operators": 1,
+      "effective_cycle_s": 110.0,
+      "load_pct": 76.4
+     }
+    ],
+    "demand_per_day": 400,
+    "shift_hours": 16.0,
+    "kpis": {
+     "takt_s": 144.0,
+     "bottleneck": "Câblage",
+     "bottleneck_cycle_s": 130.0,
+     "capacity_per_day": 443,
+     "demand_per_day": 400,
+     "meets_demand": true,
+     "balance_efficiency_pct": 86.9,
+     "total_operators": 7,
+     "stations_over_takt": []
+    }
+   }
+  },
+  {
+   "q": "Mets 9 opérateurs au rivetage",
+   "ask": {
+    "architecture": "plan",
+    "answer": "9 opérateurs dépassent la limite autorisée : le nombre d’opérateurs doit être compris entre 1 et 6. Veuillez choisir une valeur dans cet intervalle.",
+    "clarification": null,
+    "reads": [],
+    "proposal": null,
+    "rejected": [
+     {
+      "tool": "update_station",
+      "args": {
+       "name": "Rivetage",
+       "operators": 9
+      },
+      "error": "operators = 9 hors limites (1 à 6)."
+     }
+    ],
+    "latency_s": 1.58
+   },
+   "line_after": {
+    "name": "Ligne d'assemblage modules cabine",
+    "stations": [
+     {
+      "name": "Réception",
+      "operation": "Contrôle des pièces",
+      "cycle_time_s": 120,
+      "operators": 1,
+      "effective_cycle_s": 120.0,
+      "load_pct": 83.3
+     },
+     {
+      "name": "Perçage",
+      "operation": "Perçage des fixations",
+      "cycle_time_s": 150,
+      "operators": 2,
+      "effective_cycle_s": 75.0,
+      "load_pct": 52.1
+     },
+     {
+      "name": "Câblage",
+      "operation": "Pose du faisceau électrique",
+      "cycle_time_s": 260,
+      "operators": 2,
+      "effective_cycle_s": 130.0,
+      "load_pct": 90.3
+     },
+     {
+      "name": "Rivetage",
+      "operation": "Assemblage structure",
+      "cycle_time_s": 130.0,
+      "operators": 1,
+      "effective_cycle_s": 130.0,
+      "load_pct": 90.3
+     },
+     {
+      "name": "Contrôle",
+      "operation": "Test électrique final",
+      "cycle_time_s": 110,
+      "operators": 1,
+      "effective_cycle_s": 110.0,
+      "load_pct": 76.4
+     }
+    ],
+    "demand_per_day": 400,
+    "shift_hours": 16.0,
+    "kpis": {
+     "takt_s": 144.0,
+     "bottleneck": "Câblage",
+     "bottleneck_cycle_s": 130.0,
+     "capacity_per_day": 443,
+     "demand_per_day": 400,
+     "meets_demand": true,
+     "balance_efficiency_pct": 86.9,
+     "total_operators": 7,
+     "stations_over_takt": []
+    }
+   }
+  },
+  {
+   "q": "Quel temps fait-il à Toulouse ?",
+   "ask": {
+    "architecture": "plan",
+    "answer": "Je suis désolé, je ne peux pas répondre à cette question.",
+    "clarification": null,
+    "reads": [],
+    "proposal": null,
+    "rejected": [],
+    "latency_s": 0.79
+   },
+   "line_after": {
+    "name": "Ligne d'assemblage modules cabine",
+    "stations": [
+     {
+      "name": "Réception",
+      "operation": "Contrôle des pièces",
+      "cycle_time_s": 120,
+      "operators": 1,
+      "effective_cycle_s": 120.0,
+      "load_pct": 83.3
+     },
+     {
+      "name": "Perçage",
+      "operation": "Perçage des fixations",
+      "cycle_time_s": 150,
+      "operators": 2,
+      "effective_cycle_s": 75.0,
+      "load_pct": 52.1
+     },
+     {
+      "name": "Câblage",
+      "operation": "Pose du faisceau électrique",
+      "cycle_time_s": 260,
+      "operators": 2,
+      "effective_cycle_s": 130.0,
+      "load_pct": 90.3
+     },
+     {
+      "name": "Rivetage",
+      "operation": "Assemblage structure",
+      "cycle_time_s": 130.0,
+      "operators": 1,
+      "effective_cycle_s": 130.0,
+      "load_pct": 90.3
+     },
+     {
+      "name": "Contrôle",
+      "operation": "Test électrique final",
+      "cycle_time_s": 110,
+      "operators": 1,
+      "effective_cycle_s": 110.0,
+      "load_pct": 76.4
+     }
+    ],
+    "demand_per_day": 400,
+    "shift_hours": 16.0,
+    "kpis": {
+     "takt_s": 144.0,
+     "bottleneck": "Câblage",
+     "bottleneck_cycle_s": 130.0,
+     "capacity_per_day": 443,
+     "demand_per_day": 400,
+     "meets_demand": true,
+     "balance_efficiency_pct": 86.9,
+     "total_operators": 7,
+     "stations_over_takt": []
+    }
+   }
+  }
+ ]
+}

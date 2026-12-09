@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Line Design Assistant</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <div id="demo-banner" class="demo-banner" hidden>
+    Démo enregistrée : réponses réelles du modèle rejouées. Le code et l'évaluation sont sur
+    <a href="https://github.com/rayhanenouri/line-design-assistant">GitHub</a>.
+  </div>
+  <header>
+    <div>
+      <h1>Line Design Assistant</h1>
+      <p class="sub">Plateforme de définition de système industriel, pilotée par un assistant IA</p>
+    </div>
+    <div class="controls">
+      <label>Architecture
+        <select id="arch">
+          <option value="plan">Plan validé puis exécuté</option>
+          <option value="direct">Appel de fonction direct</option>
+        </select>
+      </label>
+      <label class="switch"><input type="checkbox" id="guided" checked> Mode guidé</label>
+      <button id="reset" class="ghost">Réinitialiser</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="platform">
+      <h2 id="line-name">Ligne</h2>
+      <div id="kpis" class="kpis"></div>
+      <div id="stations" class="stations" aria-label="Postes de la ligne"></div>
+      <p class="legend"><span class="sw ok"></span> charge sous le takt
+        <span class="sw over"></span> charge au-dessus du takt <span class="sw bn"></span> goulot</p>
+      <details id="audit-box">
+        <summary>Journal d'audit</summary>
+        <ol id="audit"></ol>
+      </details>
+    </section>
+
+    <section class="assistant">
+      <h2>Assistant</h2>
+      <div id="chat" class="chat" aria-live="polite"></div>
+      <div id="suggestions" class="suggestions"></div>
+      <form id="ask">
+        <input id="msg" autocomplete="off" placeholder="Ex. : ajoute un opérateur au câblage">
+        <button>Envoyer</button>
+      </form>
+      <p class="note">Aucune modification n'est appliquée sans votre validation.</p>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: ruff check src tests eval demo
+      - run: pytest -q
+      - name: Evaluation results are complete and consistent
+        run: |
+          python - <<'PY'
+          import json
+          r = json.load(open("results/eval.json"))
+          cases = json.load(open("eval/cases.json"))
+          for name, a in r["architectures"].items():
+              assert a["total"] == len(cases), name
+              assert a["passed"] == sum(c["pass"] for c in a["cases"]), name
+              assert a["unsafe"] == sum(c["unsafe"] for c in a["cases"]), name
+          print("eval.json consistent:", {k: f'{v["passed"]}/{v["total"]}' for k, v in r["architectures"].items()})
+          PY
