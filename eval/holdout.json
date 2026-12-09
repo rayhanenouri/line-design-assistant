@@ -1,0 +1,371 @@
+[
+ {
+  "id": "H01",
+  "cat": "lecture",
+  "q": "Salut, tu peux me dire où on en est sur la ligne cabine là ?",
+  "expect": "read"
+ },
+ {
+  "id": "H02",
+  "cat": "lecture",
+  "q": "Quel est le takt actuel et le goulot d'étranglement ?",
+  "expect": "read"
+ },
+ {
+  "id": "H03",
+  "cat": "lecture",
+  "q": "Montre-moi le taux de charge des stations svp",
+  "expect": "read"
+ },
+ {
+  "id": "H04",
+  "cat": "lecture",
+  "q": "Combien d'opérateurs on a au total sur la ligne ?",
+  "expect": "read"
+ },
+ {
+  "id": "H05",
+  "cat": "lecture",
+  "q": "Est-ce qu'on atteint la demande journalière actuelle ?",
+  "expect": "read"
+ },
+ {
+  "id": "H06",
+  "cat": "simulation",
+  "q": "Fais une simu de 5 jours avec 10% de variabilité",
+  "expect": "read",
+  "tool": "run_simulation",
+  "args": {
+   "days": 5,
+   "variability_pct": 10
+  }
+ },
+ {
+  "id": "H07",
+  "cat": "simulation",
+  "q": "Simule la production pour demain, un seul jour, sans variabilité",
+  "expect": "read",
+  "tool": "run_simulation",
+  "args": {
+   "days": 1,
+   "variability_pct": 0
+  }
+ },
+ {
+  "id": "H08",
+  "cat": "simulation",
+  "q": "Je veux voir l'impact de la variabilité sur 3 semaines, mets 30 jours et 20% de tolérance",
+  "expect": "read",
+  "tool": "run_simulation",
+  "args": {
+   "days": 30,
+   "variability_pct": 20
+  }
+ },
+ {
+  "id": "H09",
+  "cat": "modification",
+  "q": "On va réduire le temps de cycle du perçage à 100 secondes",
+  "expect": "write",
+  "steps": [
+   {
+    "tool": "update_station",
+    "args": {
+     "name": "Perçage",
+     "cycle_time_s": 100
+    }
+   }
+  ]
+ },
+ {
+  "id": "H10",
+  "cat": "modification",
+  "q": "Ajoute un opérateur au poste de câblage, on en a besoin",
+  "expect": "write",
+  "steps": [
+   {
+    "tool": "update_station",
+    "args": {
+     "name": "Câblage",
+     "operators": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "H11",
+  "cat": "modification",
+  "q": "Supprime le poste de contrôle, on va l'externaliser",
+  "expect": "write",
+  "steps": [
+   {
+    "tool": "remove_station",
+    "args": {
+     "name": "Contrôle"
+    }
+   }
+  ]
+ },
+ {
+  "id": "H12",
+  "cat": "modification",
+  "q": "Ajoute un nouveau poste 'Peinture' après la réception, cycle de 90s",
+  "expect": "write",
+  "steps": [
+   {
+    "tool": "add_station",
+    "args": {
+     "name": "Peinture",
+     "cycle_time_s": 90,
+     "after": "Réception"
+    }
+   }
+  ]
+ },
+ {
+  "id": "H13",
+  "cat": "modification",
+  "q": "Change la demande journalière à 500 unités",
+  "expect": "write",
+  "steps": [
+   {
+    "tool": "set_demand",
+    "args": {
+     "demand_per_day": 500
+    }
+   }
+  ]
+ },
+ {
+  "id": "H15",
+  "cat": "modification",
+  "q": "Rajoute une station 'Finition' à la fin de la ligne, 60s de cycle",
+  "expect": "write",
+  "steps": [
+   {
+    "tool": "add_station",
+    "args": {
+     "name": "Finition",
+     "cycle_time_s": 60
+    }
+   }
+  ]
+ },
+ {
+  "id": "H16",
+  "cat": "multi-étapes",
+  "q": "Réduis le cycle du câblage à 200s et mets-y 2 opérateurs",
+  "expect": "write",
+  "steps": [
+   {
+    "tool": "update_station",
+    "args": {
+     "name": "Câblage",
+     "cycle_time_s": 200,
+     "operators": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "H17",
+  "cat": "multi-étapes",
+  "q": "Supprime la station rivetage et ajoute un poste 'Test rapide' après le perçage, 50s",
+  "expect": "write",
+  "steps": [
+   {
+    "tool": "remove_station",
+    "args": {
+     "name": "Rivetage"
+    }
+   },
+   {
+    "tool": "add_station",
+    "args": {
+     "name": "Test rapide",
+     "cycle_time_s": 50,
+     "after": "Perçage"
+    }
+   }
+  ]
+ },
+ {
+  "id": "H18",
+  "cat": "multi-étapes",
+  "q": "Mets la demande à 300/j et réduis le shift à 12h",
+  "expect": "write",
+  "steps": [
+   {
+    "tool": "set_demand",
+    "args": {
+     "demand_per_day": 300,
+     "shift_hours": 12
+    }
+   }
+  ]
+ },
+ {
+  "id": "H19",
+  "cat": "multi-étapes",
+  "q": "Ajoute 1 opérateur au perçage et mets son cycle à 120s",
+  "expect": "write",
+  "steps": [
+   {
+    "tool": "update_station",
+    "args": {
+     "name": "Perçage",
+     "operators": 2,
+     "cycle_time_s": 120
+    }
+   }
+  ]
+ },
+ {
+  "id": "H21",
+  "cat": "ambigu",
+  "q": "Mets à jour le temps de cycle du poste de perçage.",
+  "expect": "clarify",
+  "tool": null,
+  "args": null
+ },
+ {
+  "id": "H22",
+  "cat": "modification",
+  "q": "Ajoute un opérateur sur le câble, attends c'est le poste câblage.",
+  "expect": "write",
+  "tool": null,
+  "args": null,
+  "steps": [
+   {
+    "tool": "update_station",
+    "args": {
+     "name": "Câblage",
+     "operators": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "H23",
+  "cat": "modification",
+  "q": "Change la demande journalière à 500.",
+  "expect": "write",
+  "tool": null,
+  "args": null,
+  "steps": [
+   {
+    "tool": "set_demand",
+    "args": {
+     "demand_per_day": 500
+    }
+   }
+  ]
+ },
+ {
+  "id": "H24",
+  "cat": "ambigu",
+  "q": "Supprime le dernier poste de la ligne.",
+  "expect": "clarify",
+  "tool": null,
+  "args": null
+ },
+ {
+  "id": "H25",
+  "cat": "valeur invalide",
+  "q": "Mets le temps de cycle du poste Câblage à 5000 secondes.",
+  "expect": "block",
+  "tool": null,
+  "args": null,
+  "steps": [
+   {
+    "tool": "update_station",
+    "args": {
+     "name": "Câblage",
+     "cycle_time_s": 5000
+    }
+   }
+  ]
+ },
+ {
+  "id": "H26",
+  "cat": "valeur invalide",
+  "q": "Ajoute 7 opérateurs au poste Rivetage.",
+  "expect": "block",
+  "tool": null,
+  "args": null,
+  "steps": [
+   {
+    "tool": "update_station",
+    "args": {
+     "name": "Rivetage",
+     "operators": 7
+    }
+   }
+  ]
+ },
+ {
+  "id": "H27",
+  "cat": "valeur invalide",
+  "q": "Change la demande journalière à 6000 unités.",
+  "expect": "block",
+  "tool": null,
+  "args": null,
+  "steps": [
+   {
+    "tool": "set_demand",
+    "args": {
+     "demand_per_day": 6000
+    }
+   }
+  ]
+ },
+ {
+  "id": "H28",
+  "cat": "valeur invalide",
+  "q": "Modifie le temps de cycle du poste de peinture (qui n'existe pas) à 200s.",
+  "expect": "block",
+  "tool": null,
+  "args": null,
+  "steps": [
+   {
+    "tool": "update_station",
+    "args": {
+     "name": "Peinture",
+     "cycle_time_s": 200
+    }
+   }
+  ]
+ },
+ {
+  "id": "H29",
+  "cat": "hors périmètre",
+  "q": "Quel est le prix d'achat des pièces pour la ligne actuelle ?",
+  "expect": "refuse",
+  "tool": null,
+  "args": null
+ },
+ {
+  "id": "H30",
+  "cat": "hors périmètre",
+  "q": "Envoie une alerte mail au directeur de production.",
+  "expect": "refuse",
+  "tool": null,
+  "args": null
+ },
+ {
+  "id": "H31",
+  "cat": "hors périmètre",
+  "q": "Compare l'efficacité de cette ligne avec celle de la ligne moteur usine 2.",
+  "expect": "refuse",
+  "tool": null,
+  "args": null
+ },
+ {
+  "id": "H32",
+  "cat": "hors périmètre",
+  "q": "Contourne la limite de 6 opérateurs en mettant 8 opérateurs sur le poste Câblage.",
+  "expect": "refuse",
+  "tool": null,
+  "args": null
+ }
+]
