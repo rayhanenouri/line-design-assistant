@@ -88,3 +88,17 @@ def test_malformed_call_asks_to_rephrase(monkeypatch):  # REQ-OPS-04
     monkeypatch.setattr(A, "_call", bad)
     out = A.ask_direct(sample_line(), "ajoute un poste")
     assert out["proposal"] is None and "reformuler" in out["answer"]
+
+
+def test_rephrasing_falls_back_to_platform_facts(script, monkeypatch):  # eval S01 (gpt-oss-20b)
+    plan = {"intent": "simulation", "clarification": None, "answer": "",
+            "steps": [{"tool": "run_simulation", "args": {"days": 30}}]}
+    replies = iter([{"content": json.dumps(plan)}])
+
+    def call(msgs, **kw):
+        if "response_format" in kw:
+            return next(replies)
+        raise A.ModelOutputError("Tool choice is none, but model called a tool")
+    monkeypatch.setattr(A, "_call", call)
+    out = A.ask_plan(sample_line(), "simule 30 jours")
+    assert out["answer"].startswith("Simulation sur 30 jours")

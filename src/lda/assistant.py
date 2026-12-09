@@ -187,12 +187,34 @@ def _phrase(message: str, reads: list[dict], steps: list[dict], rejected: list[d
         "propositions_en_attente_de_validation": steps,
         "appels_refuses": rejected,
     }
-    msg = _call([
-        {"role": "system", "content": SYSTEM},
-        {"role": "user", "content": f"Question : {message}\nFaits de la plateforme : "
-         f"{json.dumps(facts, ensure_ascii=False)}\nRéponds sans appeler de fonction."},
-    ])
-    return msg.get("content") or ""
+    try:
+        msg = _call([
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": f"Question : {message}\nFaits de la plateforme : "
+             f"{json.dumps(facts, ensure_ascii=False)}\nRéponds sans appeler de fonction."},
+        ])
+    except ModelOutputError:  # the model tried to call a function anyway: state the facts plainly
+        return _plain(reads, steps, rejected)
+    return msg.get("content") or _plain(reads, steps, rejected)
+
+
+def _plain(reads: list[dict], steps: list[dict], rejected: list[dict]) -> str:
+    """Deterministic fallback answer, built only from platform results."""
+    parts = []
+    for r in reads:
+        res = r["result"]
+        if r["tool"] == "run_simulation":
+            parts.append(f"Simulation sur {res['days']} jours : production moyenne {res['mean_output']}/jour "
+                         f"(de {res['worst_day']} à {res['best_day']}), demande tenue "
+                         f"{res['days_meeting_demand']} jours sur {res['days']}.")
+        else:
+            k = res["kpis"]
+            parts.append(f"Takt {k['takt_s']} s, goulot {k['bottleneck']}, capacité "
+                         f"{k['capacity_per_day']}/jour pour une demande de {k['demand_per_day']}.")
+    if steps:
+        parts.append(f"{len(steps)} modification(s) proposée(s), en attente de validation.")
+    parts += [r["error"] for r in rejected]
+    return " ".join(parts) or "Aucune action."
 
 
 def ask_plan(line: Line, message: str, history: list[dict] | None = None) -> dict:
