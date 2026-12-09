@@ -107,6 +107,19 @@ class Line:
     def clone(self) -> Line:
         return copy.deepcopy(self)
 
+    @classmethod
+    def from_dict(cls, d: dict) -> Line:
+        """Inverse of to_dict (derived fields such as kpis are ignored)."""
+        return cls(
+            name=d["name"],
+            demand_per_day=int(d["demand_per_day"]),
+            shift_hours=float(d["shift_hours"]),
+            stations=[
+                Station(s["name"], s["operation"], float(s["cycle_time_s"]), int(s["operators"]))
+                for s in d["stations"]
+            ],
+        )
+
 
 def sample_line() -> Line:
     """Fictional cabin-module assembly line used by the demo, the tests and the evaluation."""

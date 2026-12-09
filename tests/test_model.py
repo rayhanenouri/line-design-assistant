@@ -30,3 +30,11 @@ def test_simulation_is_reproducible():  # REQ-PLT-03
     a, b = sample_line().simulate(days=30, seed=1), sample_line().simulate(days=30, seed=1)
     assert a == b
     assert a["worst_day"] <= a["mean_output"] <= a["best_day"]
+
+
+def test_round_trip_through_dict():  # REQ-OPS-02
+    from lda.model import Line
+
+    line = sample_line()
+    line.find("Câblage").operators = 2
+    assert Line.from_dict(line.to_dict()).kpis() == line.kpis()

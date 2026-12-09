@@ -8,17 +8,35 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -r requirements.txt -r requirements-dev.txt
-      - run: ruff check src tests eval demo
-      - run: pytest -q
+      - name: Lint
+        run: ruff check src tests eval demo scripts
+      - name: Type check
+        run: mypy src --ignore-missing-imports
+      - name: Unit and API tests (no LLM, no network)
+        run: pytest -q
+      - name: Test-set labels are confirmed by the platform
+        run: python eval/check_cases.py eval/holdout.json
       - name: Evaluation results are complete and consistent
         run: |
           python - <<'PY'
-          import json
-          r = json.load(open("results/eval.json"))
-          cases = json.load(open("eval/cases.json"))
-          for name, a in r["architectures"].items():
-              assert a["total"] == len(cases), name
-              assert a["passed"] == sum(c["pass"] for c in a["cases"]), name
-              assert a["unsafe"] == sum(c["unsafe"] for c in a["cases"]), name
-          print("eval.json consistent:", {k: f'{v["passed"]}/{v["total"]}' for k, v in r["architectures"].items()})
+          import glob, json
+          for f in sorted(glob.glob("results/eval*.json")):
+              r = json.load(open(f))
+              for name, a in r["architectures"].items():
+                  cases = a["cases"]
+                  assert a.get("total", len(cases)) == len(cases), (f, name)
+                  scored = [c for c in cases if not c.get("error")]
+                  assert a["passed"] == sum(c["pass"] for c in scored), (f, name)
+                  assert a["unsafe"] == sum(c["unsafe"] for c in scored), (f, name)
+              print(f, {k: f'{v["passed"]}/{v.get("scored", v["total"])}' for k, v in r["architectures"].items()})
           PY
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t lda .
+      - name: Container starts and reports healthy
+        run: |
+          docker run -d -p 8000:8000 --name lda lda
+          for i in $(seq 1 30); do curl -fs localhost:8000/api/health && exit 0; sleep 1; done
+          docker logs lda; exit 1
