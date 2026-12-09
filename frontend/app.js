@@ -18,8 +18,14 @@ const KPI_ROWS = [
 function esc(t) { return String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
 function md(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
 
+// one session per browser: each engineer gets their own line, conversation and audit trail
+const SESSION = localStorage.getItem("lda-session") || crypto.randomUUID();
+localStorage.setItem("lda-session", SESSION);
+
 async function api(path, body) {
-  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  const headers = { "X-Session-Id": SESSION };
+  if (body) headers["Content-Type"] = "application/json";
+  const r = await fetch(path, body ? { method: "POST", headers, body: JSON.stringify(body) } : { headers });
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
   return r.json();
 }
@@ -27,6 +33,7 @@ async function api(path, body) {
 // ---------- platform view ----------
 function renderLine(l, changed = []) {
   line = l;
+  window.dispatchEvent(new CustomEvent("lda:line", { detail: l }));
   const k = l.kpis;
   $("#line-name").textContent = l.name;
   $("#kpis").innerHTML = `
@@ -120,6 +127,7 @@ function proposalCard(p) {
         const r = await api("/api/decide", { proposal_id: p.id, approve, comment: comment.value });
         renderLine(r.line, names);
       }
+      window.dispatchEvent(new CustomEvent("lda:decision", { detail: { approve } }));
       d.classList.add("done");
       d.querySelector(".row").innerHTML = approve ? "✅ Appliqué" : "Annulé, rien n'a changé";
       loadAudit();
@@ -149,6 +157,7 @@ async function send(q) {
   q = q.trim();
   if (!q) return;
   bubble("user", esc(q));
+  window.dispatchEvent(new CustomEvent("lda:ask", { detail: q }));
   $("#msg").value = "";
   const typing = bubble("bot typing", "L'assistant analyse la demande…");
   try {
@@ -180,6 +189,13 @@ async function loadAudit() {
     `<li>${esc(r.t)} · ${esc(r.event)}${r.message ? ` · « ${esc(r.message)} »` : ""}${r.comment ? ` · ${esc(r.comment)}` : ""}</li>`).join("");
 }
 
+async function resetLine() {
+  $("#chat").innerHTML = "";
+  renderLine((await api("/api/reset", {})).line);
+  loadAudit();
+}
+window.LDA = { api, resetLine, send, renderSuggestions };
+
 async function init() {
   $("#ask").onsubmit = (e) => { e.preventDefault(); send($("#msg").value); };
   $("#guided").onchange = renderSuggestions;
@@ -192,7 +208,7 @@ async function init() {
     $("#reset").onclick = () => location.reload();
     renderLine(demo.initial);
   } else {
-    $("#reset").onclick = async () => { $("#chat").innerHTML = ""; renderLine((await api("/api/reset", {})).line); loadAudit(); };
+    $("#reset").onclick = () => resetLine();
     renderLine((await api("/api/state")).line);
     loadAudit();
   }
