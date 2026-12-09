@@ -106,7 +106,7 @@ barrière ; tout est journalisé. Décisions : [`docs/adr/`](docs/adr/).
 
 ## Exigences, tests et qualité
 
-- 19 exigences (`REQ-PLT`, `REQ-SAF`, `REQ-AST`, `REQ-TRC`, `REQ-OPS`), chacune reliée au test ou
+- 21 exigences (`REQ-PLT`, `REQ-SAF`, `REQ-AST`, `REQ-TRC`, `REQ-OPS`), chacune reliée au test ou
   au cas d'évaluation qui la vérifie : [`REQUIREMENTS.md`](REQUIREMENTS.md).
 - 45 tests automatiques sans clé ni réseau : modèle de ligne, validation, garde-fou, API, sessions,
   persistance, limites, et logique des deux architectures avec un modèle simulé.
