@@ -140,6 +140,13 @@ def validate(line: Line, tool: str, args: dict) -> None:
         raise ToolError("set_demand : rien à modifier.")
 
 
+def _station(line: Line, name: str) -> Station:
+    st = line.find(name)
+    if st is None:
+        raise ToolError(f"Poste introuvable : {name}.")
+    return st
+
+
 def is_write(tool: str) -> bool:
     return BY_NAME[tool]["write"]
 
@@ -156,7 +163,7 @@ def execute(line: Line, tool: str, args: dict) -> dict:
         )
     before = line.kpis()
     if tool == "update_station":
-        s = line.find(args["name"])
+        s = _station(line, args["name"])
         if "cycle_time_s" in args:
             s.cycle_time_s = float(args["cycle_time_s"])
         if "operators" in args:
@@ -167,12 +174,12 @@ def execute(line: Line, tool: str, args: dict) -> dict:
             int(args.get("operators", 1)),
         )
         if args.get("after"):
-            idx = line.stations.index(line.find(args["after"])) + 1
+            idx = line.stations.index(_station(line, args["after"])) + 1
             line.stations.insert(idx, st)
         else:
             line.stations.append(st)
     elif tool == "remove_station":
-        line.stations.remove(line.find(args["name"]))
+        line.stations.remove(_station(line, args["name"]))
     elif tool == "set_demand":
         if "demand_per_day" in args:
             line.demand_per_day = int(args["demand_per_day"])

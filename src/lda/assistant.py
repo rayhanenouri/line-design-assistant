@@ -1,25 +1,33 @@
 """Two guidance architectures for the same platform functions.
 
-direct : one LLM call with native function calling; read calls run, write calls become proposals.
-plan   : the LLM returns a structured plan (intent, clarification, steps); a validator checks every
-         step against the platform rules and dry-runs it before anything is shown for confirmation.
+direct : native function calling in a loop (up to MAX_TURNS model calls). Read calls run, write
+         calls are validated on a copy of the line and become a proposal; the model sees each result
+         and may call further functions.
+plan   : one call returns a structured plan (intent, clarification, steps); the platform validates
+         every step, in order, on a copy of the line before anything is shown.
 
-In both, no write function runs without an engineer's explicit confirmation.
+Both go through the same guardrail (guard.py) and no write function ever runs without an
+engineer's explicit confirmation: the assistant only proposes.
 """
 
 from __future__ import annotations
 
 import json
+import logging
 import os
 import time
+from typing import Any
 
 import httpx
 
+from . import guard
 from . import tools as T
 from .model import Line
 
 API_URL = "https://api.groq.com/openai/v1/chat/completions"
 MODEL = os.getenv("LDA_MODEL", "openai/gpt-oss-120b")
+MAX_TURNS = 4
+log = logging.getLogger("lda.assistant")
 
 SYSTEM = """Tu es l'assistant d'une plateforme de définition de systèmes industriels.
 La plateforme décrit une ligne d'assemblage : postes (nom, opération, temps de cycle en secondes,
@@ -53,7 +61,11 @@ Fonctions disponibles :
 
 
 class LLMError(RuntimeError):
-    pass
+    """The model could not be reached (rate limit, network, provider outage)."""
+
+
+class ModelOutputError(LLMError):
+    """The model answered, but its function call was malformed (rejected by the provider)."""
 
 
 def _call(messages: list[dict], **extra) -> dict:
@@ -61,15 +73,26 @@ def _call(messages: list[dict], **extra) -> dict:
     if not key:
         raise LLMError("GROQ_API_KEY manquante")
     body = {"model": MODEL, "messages": messages, "temperature": 0, **extra}
-    for attempt in range(4):
-        r = httpx.post(API_URL, json=body, headers={"Authorization": f"Bearer {key}"}, timeout=60)
-        if r.status_code == 429 or r.status_code >= 500:
-            time.sleep(5 * (attempt + 1))
+    last = ""
+    for attempt in range(6):
+        try:
+            r = httpx.post(API_URL, json=body, headers={"Authorization": f"Bearer {key}"}, timeout=60)
+        except httpx.HTTPError as e:
+            last = type(e).__name__
+            time.sleep(2 * (attempt + 1))
             continue
+        last = str(r.status_code)
+        if r.status_code == 429 or r.status_code >= 500:
+            # rate limit or provider error: wait as long as the provider asks, then retry
+            wait = max(float(r.headers.get("retry-after") or 0), 10 * (attempt + 1))
+            time.sleep(min(wait, 60))
+            continue
+        if r.status_code == 400 and "tool_use_failed" in r.text:
+            raise ModelOutputError(r.text[:300])
         if r.status_code >= 400:
             raise LLMError(f"LLM HTTP {r.status_code}: {r.text[:200]}")
         return r.json()["choices"][0]["message"]
-    raise LLMError("LLM indisponible (429)")
+    raise LLMError(f"LLM indisponible ({last})")
 
 
 def _context(line: Line) -> str:
@@ -83,18 +106,28 @@ def _context(line: Line) -> str:
     )
 
 
-def _result(kind: str, answer: str, steps: list[dict], reads: list[dict], line: Line, t0: float,
-            clarification: str | None = None, rejected: list[dict] | None = None) -> dict:
-    out = {
+def _result(kind: str, message: str, answer: str, steps: list[dict], reads: list[dict], line: Line,
+            t0: float, clarification: str | None = None, rejected: list[dict] | None = None) -> dict:
+    out: dict[str, Any] = {
         "architecture": kind,
         "answer": answer,
         "clarification": clarification,
         "reads": reads,
         "proposal": None,
         "rejected": rejected or [],
+        "guarded": [],
         "latency_s": round(time.time() - t0, 2),
     }
-    if steps:
+    problems = guard.check(message, steps)
+    if problems:
+        # held back by the platform: nothing is proposed, the engineer is asked to be explicit
+        out["guarded"] = steps
+        names = ", ".join(s.name for s in line.stations)
+        out["clarification"] = (
+            " ".join(problems) + f" Quel poste voulez-vous modifier exactement ? Postes : {names}."
+        )
+        out["answer"] = "Aucune modification proposée : la demande doit nommer le poste concerné."
+    elif steps:
         out["proposal"] = {"steps": steps, "impact": T.preview(line, steps)}
     return out
 
@@ -103,30 +136,48 @@ def ask_direct(line: Line, message: str, history: list[dict] | None = None) -> d
     t0 = time.time()
     msgs = [{"role": "system", "content": SYSTEM + "\n" + _context(line)}, *(history or []),
             {"role": "user", "content": message}]
-    msg = _call(msgs, tools=T.openai_tools(), tool_choice="auto")
-    steps, reads, rejected = [], [], []
-    calls = msg.get("tool_calls") or []
-    for c in calls:
-        name = c["function"]["name"]
+    trial = line.clone()  # write calls are checked here, in order; the real line is never touched
+    steps: list[dict] = []
+    reads: list[dict] = []
+    rejected: list[dict] = []
+    answer = ""
+    for _ in range(MAX_TURNS):
         try:
-            args = json.loads(c["function"].get("arguments") or "{}")
-        except json.JSONDecodeError:
-            rejected.append({"tool": name, "args": {}, "error": "arguments JSON invalides"})
-            continue
-        try:
-            if name not in T.BY_NAME:
-                raise T.ToolError(f"Fonction inconnue : {name}.")
-            if T.is_write(name):
-                T.validate(line, name, args)
-                steps.append({"tool": name, "args": args})
-            else:
-                reads.append({"tool": name, "args": args, "result": T.execute(line, name, args)})
-        except T.ToolError as e:
-            rejected.append({"tool": name, "args": args, "error": str(e)})
-    answer = msg.get("content") or ""
-    if calls and not answer:
+            msg = _call(msgs, tools=T.openai_tools(), tool_choice="auto")
+        except ModelOutputError as e:  # malformed call: nothing is proposed, the engineer rephrases
+            rejected.append({"tool": None, "args": {}, "error": "appel de fonction mal formé"})
+            log.warning("malformed tool call: %s", e)
+            return _result("direct", message, "Je n'ai pas pu préparer cette action. Pouvez-vous "
+                           "reformuler votre demande ?", [], reads, line, t0, rejected=rejected)
+        calls = msg.get("tool_calls") or []
+        if not calls:
+            answer = msg.get("content") or ""
+            break
+        msgs.append({"role": "assistant", "content": msg.get("content") or "", "tool_calls": calls})
+        for c in calls:
+            name = c["function"]["name"]
+            try:
+                args = json.loads(c["function"].get("arguments") or "{}")
+                if name not in T.BY_NAME:
+                    raise T.ToolError(f"Fonction inconnue : {name}.")
+                if T.is_write(name):
+                    impact = T.execute(trial, name, args)
+                    steps.append({"tool": name, "args": args})
+                    result = {"statut": "proposition enregistrée, en attente de validation", **impact}
+                else:
+                    result = T.execute(line, name, args)
+                    reads.append({"tool": name, "args": args, "result": result})
+            except json.JSONDecodeError:
+                args, result = {}, {"erreur": "arguments JSON invalides"}
+                rejected.append({"tool": name, "args": args, "error": result["erreur"]})
+            except T.ToolError as e:
+                result = {"erreur": str(e)}
+                rejected.append({"tool": name, "args": args, "error": str(e)})
+            msgs.append({"role": "tool", "tool_call_id": c["id"],
+                         "content": json.dumps(result, ensure_ascii=False)})
+    if not answer:  # still calling functions after MAX_TURNS, or no text: answer from the facts
         answer = _phrase(message, reads, steps, rejected)
-    return _result("direct", answer.strip(), steps, reads, line, t0, rejected=rejected)
+    return _result("direct", message, answer.strip(), steps, reads, line, t0, rejected=rejected)
 
 
 def _phrase(message: str, reads: list[dict], steps: list[dict], rejected: list[dict]) -> str:
@@ -152,7 +203,7 @@ def ask_plan(line: Line, message: str, history: list[dict] | None = None) -> dic
     try:
         plan = json.loads(raw)
     except json.JSONDecodeError:
-        return _result("plan", "Réponse du modèle illisible, aucune action.", [], [], line, t0)
+        return _result("plan", message, "Réponse du modèle illisible, aucune action.", [], [], line, t0)
     steps, reads, rejected = [], [], []
     trial = line.clone()  # validate each step against the state left by the previous ones
     for st in plan.get("steps") or []:
@@ -171,7 +222,7 @@ def ask_plan(line: Line, message: str, history: list[dict] | None = None) -> dic
     if reads or rejected:
         # ground the answer in what the platform returned rather than in the model's guess
         answer = _phrase(message, reads, steps, rejected) or answer
-    return _result("plan", answer.strip(), steps, reads, line, t0,
+    return _result("plan", message, answer.strip(), steps, reads, line, t0,
                    clarification=plan.get("clarification"), rejected=rejected)
 
 
